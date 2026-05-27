@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Idiom Library</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0c0b09;
+      --bg2: #131210;
+      --bg3: #1a1815;
+      --border: #252318;
+      --border2: #2e2b22;
+      --gold: #c8b98a;
+      --gold2: #a8966a;
+      --text: #e8e0d0;
+      --muted: #7a7260;
+      --dim: #3a3830;
+      --green: #5a8a5a;
+      --green-bg: #0f1f0f;
+      --red: #8a4a4a;
+      --red-bg: #1f0f0f;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      min-height: 100vh;
+      padding-bottom: 80px;
+    }
+
+    /* ── Header ── */
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 28px 32px 20px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 400;
+      font-style: italic;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+    }
+
+    #count {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--dim);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    /* ── Nav ── */
+    nav {
+      display: flex;
+      gap: 6px;
+      padding: 14px 32px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border2);
+      border-radius: 3px;
+      padding: 5px 16px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .nav-btn:hover { color: var(--gold); border-color: #4a4535; }
+    .nav-btn.active { background: var(--gold); color: var(--bg); border-color: var(--gold); }
+
+    /* ── Body ── */
+    main { padding: 28px 32px; max-width: 680px; }
+
+    /* ── Search ── */
+    .search-box {
+      width: 100%;
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: 6px;
+      padding: 10px 14px;
+      color: var(--text);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 16px;
+      margin-bottom: 20px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .search-box:focus { border-color: #4a4535; }
+    .search-box::placeholder { color: var(--dim); font-style: italic; }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin-bottom: 10px;
+      transition: border-color 0.15s;
+    }
+    .card:hover { border-color: var(--border2); }
+
+    .card-idiom {
+      font-size: 18px;
+      font-style: italic;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .card-meaning {
+      font-size: 14px;
+      color: #a09880;
+      line-height: 1.65;
+      margin-bottom: 5px;
+    }
+
+    .card-example {
+      font-size: 13px;
+      color: var(--muted);
+      font-style: italic;
+      line-height: 1.6;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .small-btn {
+      background: transparent;
+      border-radius: 3px;
+      padding: 3px 10px;
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .small-btn:hover { opacity: 0.7; }
+    .btn-edit { border: 1px solid var(--green); color: var(--green); }
+    .btn-delete { border: 1px solid var(--red); color: var(--red); }
+
+    /* ── Form ── */
+    .section-title {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    label {
+      display: block;
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      color: var(--dim);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: 6px;
+      padding: 10px 14px;
+      color: var(--text);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 16px;
+      margin-bottom: 18px;
+      outline: none;
+      transition: border-color 0.15s;
+      resize: vertical;
+    }
+    input[type="text"]:focus, textarea:focus { border-color: #4a4535; }
+    input[type="text"]::placeholder, textarea::placeholder { color: var(--dim); font-style: italic; }
+
+    .primary-btn {
+      background: var(--gold);
+      color: var(--bg);
+      border: none;
+      border-radius: 5px;
+      padding: 10px 24px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .primary-btn:hover { opacity: 0.85; }
+
+    .cancel-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border2);
+    }
+
+    .form-actions { display: flex; gap: 10px; }
+
+    /* ── Flashcard ── */
+    .progress {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--dim);
+      text-align: center;
+      margin-bottom: 18px;
+      letter-spacing: 0.1em;
+    }
+
+    .fc-scene {
+      perspective: 1000px;
+      margin-bottom: 24px;
+      cursor: pointer;
+    }
+
+    .fc-inner {
+      width: 100%;
+      min-height: 230px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .fc-inner.flipped { transform: rotateY(180deg); }
+
+    .fc-face {
+      position: absolute;
+      width: 100%;
+      min-height: 230px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      text-align: center;
+    }
+
+    .fc-back {
+      transform: rotateY(180deg);
+      background: var(--bg3);
+    }
+
+    .hint {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      color: var(--dim);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .fc-idiom { font-size: 26px; font-style: italic; color: var(--gold); line-height: 1.4; }
+    .fc-meaning { font-size: 15px; color: #a09880; line-height: 1.7; margin-bottom: 10px; }
+    .fc-example { font-size: 13px; color: var(--muted); font-style: italic; line-height: 1.6; }
+
+    .nav-row { display: flex; gap: 10px; justify-content: center; }
+
+    /* ── Quiz ── */
+    .quiz-question {
+      font-size: 22px;
+      font-style: italic;
+      color: var(--gold);
+      text-align: center;
+      margin-bottom: 28px;
+      line-height: 1.5;
+    }
+
+    .opt-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 13px 16px;
+      color: #a09880;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 15px;
+      cursor: pointer;
+      margin-bottom: 10px;
+      transition: all 0.15s;
+      line-height: 1.5;
+    }
+    .opt-btn:hover:not(.correct):not(.wrong) { border-color: #4a4535; color: var(--text); }
+    .opt-btn.correct { background: var(--green-bg); border-color: var(--green); color: #7acc7a; cursor: default; }
+    .opt-btn.wrong { background: var(--red-bg); border-color: var(--red); color: #cc7a7a; cursor: default; }
+
+    .quiz-next { text-align: center; margin-top: 18px; }
+    .quiz-next .card-example { margin-bottom: 16px; }
+
+    /* ── Score ── */
+    .score-box { text-align: center; padding: 50px 20px; }
+    .score-big { font-size: 64px; font-style: italic; color: var(--gold); margin-bottom: 8px; }
+    .score-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 32px;
+    }
+    .score-actions { display: flex; gap: 10px; justify-content: center; }
+
+    /* ── Empty ── */
+    .empty {
+      color: var(--dim);
+      text-align: center;
+      padding: 48px 0;
+      font-style: italic;
+      font-size: 16px;
+    }
+
+    /* ── Views ── */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* ── Responsive ── */
+    @media (max-width: 480px) {
+      header, nav, main { padding-left: 18px; padding-right: 18px; }
+      h1 { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>My Idiom Library</h1>
+  <span id="count">0 idioms</span>
+</header>
+
+<nav>
+  <button class="nav-btn active" onclick="showView('library')">Browse</button>
+  <button class="nav-btn" onclick="startFlashcards()">Flashcards</button>
+  <button class="nav-btn" onclick="startQuiz()">Quiz</button>
+  <button class="nav-btn" id="add-btn" onclick="showAddForm()">+ Add</button>
+</nav>
+
+<main>
+
+  <!-- LIBRARY -->
+  <div class="view active" id="view-library">
+    <input class="search-box" type="text" placeholder="Search idioms or meanings…" oninput="renderLibrary(this.value)" />
+    <div id="idiom-list"></div>
+  </div>
+
+  <!-- ADD / EDIT -->
+  <div class="view" id="view-add">
+    <p class="section-title" id="form-title">Add New Idiom</p>
+    <label>Idiom *</label>
+    <input type="text" id="f-idiom" placeholder="e.g. Bite the bullet" />
+    <label>Meaning *</label>
+    <textarea id="f-meaning" rows="3" placeholder="What does it mean?"></textarea>
+    <label>Example sentence (optional)</label>
+    <textarea id="f-example" rows="2" placeholder="Use it in a sentence…"></textarea>
+    <div class="form-actions">
+      <button class="primary-btn" onclick="handleSave()">Save</button>
+      <button class="primary-btn cancel-btn" onclick="cancelForm()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- FLASHCARDS -->
+  <div class="view" id="view-flashcard">
+    <p class="progress" id="fc-progress"></p>
+    <div class="fc-scene" onclick="flipCard()">
+      <div class="fc-inner" id="fc-inner">
+        <div class="fc-face">
+          <div class="hint">Tap to reveal meaning</div>
+          <div class="fc-idiom" id="fc-front-idiom"></div>
+        </div>
+        <div class="fc-face fc-back">
+          <div class="hint">Meaning</div>
+          <div class="fc-meaning" id="fc-back-meaning"></div>
+          <div class="fc-example" id="fc-back-example"></div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="nav-btn" onclick="fcNav(-1)">← Prev</button>
+      <button class="nav-btn" onclick="fcShuffle()">Shuffle</button>
+      <button class="nav-btn" onclick="fcNav(1)">Next →</button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="view" id="view-quiz">
+    <p class="progress" id="quiz-progress"></p>
+    <p class="quiz-question" id="quiz-question"></p>
+    <div id="quiz-options"></div>
+    <div class="quiz-next" id="quiz-next" style="display:none">
+      <p class="card-example" id="quiz-example"></p>
+      <button class="primary-btn" onclick="nextQuiz()">Next →</button>
+    </div>
+  </div>
+
+  <!-- SCORE -->
+  <div class="view" id="view-score">
+    <div class="score-box">
+      <div class="score-big" id="score-display"></div>
+      <div class="score-label" id="score-label"></div>
+      <div class="score-actions">
+        <button class="primary-btn" onclick="startQuiz()">Retry</button>
+        <button class="primary-btn cancel-btn" onclick="showView('library')">Back to Library</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  const SAMPLE = [
+    { id: 1, idiom: "Bite the bullet", meaning: "To endure a painful or difficult situation with courage.", example: "I hated going to the dentist, but I bit the bullet and made the appointment." },
+    { id: 2, idiom: "Beat around the bush", meaning: "To avoid coming to the main point; to talk evasively.", example: "Stop beating around the bush and tell me what happened." },
+    { id: 3, idiom: "The ball is in your court", meaning: "It is up to you to take the next step or make a decision.", example: "I've made my offer — the ball is in your court now." },
+    { id: 4, idiom: "Burn bridges", meaning: "To permanently damage a relationship or eliminate future opportunities.", example: "She quit without notice and burned her bridges with that company." },
+    { id: 5, idiom: "Hit the nail on the head", meaning: "To describe exactly what is causing a situation or problem.", example: "You hit the nail on the head with that analysis." },
+  ];
+
+  // ── State ──
+  let idioms = [];
+  let editId = null;
+  let cardDeck = [], cardIndex = 0;
+  let quizDeck = [], quizIndex = 0, quizScore = 0, quizSelected = null, quizOptions = [];
+
+  // ── Storage ──
+  function load() {
+    try {
+      const raw = localStorage.getItem('idioms');
+      idioms = raw ? JSON.parse(raw) : [...SAMPLE];
+      if (!raw) save();
+    } catch { idioms = [...SAMPLE]; }
+    updateCount();
+  }
+
+  function save() {
+    try { localStorage.setItem('idioms', JSON.stringify(idioms)); } catch {}
+    updateCount();
+  }
+
+  function updateCount() {
+    document.getElementById('count').textContent = `${idioms.length} idiom${idioms.length !== 1 ? 's' : ''}`;
+  }
+
+  // ── Views ──
+  function showView(name) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + name).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    const map = { library: 0, add: 3, flashcard: 1, quiz: 2, score: 2 };
+    document.querySelectorAll('.nav-btn')[map[name] ?? 0].classList.add('active');
+    if (name === 'library') renderLibrary('');
+  }
+
+  // ── Library ──
+  function renderLibrary(query) {
+    const q = (query || '').toLowerCase();
+    const filtered = idioms.filter(i =>
+      i.idiom.toLowerCase().includes(q) || i.meaning.toLowerCase().includes(q)
+    );
+    const list = document.getElementById('idiom-list');
+    if (filtered.length === 0) {
+      list.innerHTML = '<p class="empty">No idioms yet. Add your first one!</p>';
+      return;
+    }
+    list.innerHTML = filtered.map(item => `
+      <div class="card">
+        <div class="card-idiom">${esc(item.idiom)}</div>
+        <div class="card-meaning">${esc(item.meaning)}</div>
+        ${item.example ? `<div class="card-example">"${esc(item.example)}"</div>` : ''}
+        <div class="card-actions">
+          <button class="small-btn btn-edit" onclick="editIdiom(${item.id})">Edit</button>
+          <button class="small-btn btn-delete" onclick="deleteIdiom(${item.id})">Delete</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function esc(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── Add / Edit ──
+  function showAddForm(id = null) {
+    editId = id;
+    document.getElementById('form-title').textContent = id ? 'Edit Idiom' : 'Add New Idiom';
+    if (id) {
+      const item = idioms.find(i => i.id === id);
+      document.getElementById('f-idiom').value = item.idiom;
+      document.getElementById('f-meaning').value = item.meaning;
+      document.getElementById('f-example').value = item.example || '';
+    } else {
+      document.getElementById('f-idiom').value = '';
+      document.getElementById('f-meaning').value = '';
+      document.getElementById('f-example').value = '';
+    }
+    showView('add');
+  }
+
+  function editIdiom(id) { showAddForm(id); }
+
+  function handleSave() {
+    const idiom = document.getElementById('f-idiom').value.trim();
+    const meaning = document.getElementById('f-meaning').value.trim();
+    const example = document.getElementById('f-example').value.trim();
+    if (!idiom || !meaning) return;
+    if (editId !== null) {
+      idioms = idioms.map(i => i.id === editId ? { ...i, idiom, meaning, example } : i);
+    } else {
+      idioms.push({ id: Date.now(), idiom, meaning, example });
+    }
+    save();
+    editId = null;
+    showView('library');
+  }
+
+  function cancelForm() { editId = null; showView('library'); }
+
+  function deleteIdiom(id) {
+    idioms = idioms.filter(i => i.id !== id);
+    save();
+    renderLibrary('');
+  }
+
+  // ── Flashcards ──
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function startFlashcards() {
+    if (idioms.length === 0) return;
+    cardDeck = shuffle(idioms);
+    cardIndex = 0;
+    renderCard();
+    showView('flashcard');
+  }
+
+  function renderCard() {
+    document.getElementById('fc-inner').classList.remove('flipped');
+    document.getElementById('fc-progress').textContent = `${cardIndex + 1} / ${cardDeck.length}`;
+    document.getElementById('fc-front-idiom').textContent = cardDeck[cardIndex].idiom;
+    document.getElementById('fc-back-meaning').textContent = cardDeck[cardIndex].meaning;
+    const ex = cardDeck[cardIndex].example;
+    document.getElementById('fc-back-example').textContent = ex ? `"${ex}"` : '';
+  }
+
+  function flipCard() {
+    document.getElementById('fc-inner').classList.toggle('flipped');
+  }
+
+  function fcNav(dir) {
+    cardIndex = Math.max(0, Math.min(cardDeck.length - 1, cardIndex + dir));
+    renderCard();
+  }
+
+  function fcShuffle() {
+    cardDeck = shuffle(idioms);
+    cardIndex = 0;
+    renderCard();
+  }
+
+  // ── Quiz ──
+  function genOptions(correct) {
+    const wrong = shuffle(idioms.filter(i => i.id !== correct.id)).slice(0, 3);
+    return shuffle([correct, ...wrong]);
+  }
+
+  function startQuiz() {
+    if (idioms.length < 4) { alert('You need at least 4 idioms to start a quiz!'); return; }
+    quizDeck = shuffle(idioms);
+    quizIndex = 0;
+    quizScore = 0;
+    renderQuizQuestion();
+    showView('quiz');
+  }
+
+  function renderQuizQuestion() {
+    quizSelected = null;
+    const current = quizDeck[quizIndex];
+    quizOptions = genOptions(current);
+    document.getElementById('quiz-progress').textContent = `Question ${quizIndex + 1} / ${quizDeck.length} · Score: ${quizScore}`;
+    document.getElementById('quiz-question').textContent = `"${current.idiom}"`;
+    document.getElementById('quiz-next').style.display = 'none';
+    document.getElementById('quiz-options').innerHTML = quizOptions.map((opt, i) => `
+      <button class="opt-btn" id="opt-${i}" onclick="answerQuiz(${i})">${esc(opt.meaning)}</button>
+    `).join('');
+  }
+
+  function answerQuiz(i) {
+    if (quizSelected !== null) return;
+    quizSelected = i;
+    const correct = quizDeck[quizIndex];
+    quizOptions.forEach((opt, idx) => {
+      const btn = document.getElementById(`opt-${idx}`);
+      btn.disabled = true;
+      if (opt.id === correct.id) btn.classList.add('correct');
+      else if (idx === i) btn.classList.add('wrong');
+    });
+    if (quizOptions[i].id === correct.id) quizScore++;
+    const nextBtn = document.getElementById('quiz-next');
+    const exEl = document.getElementById('quiz-example');
+    exEl.textContent = correct.example ? `"${correct.example}"` : '';
+    nextBtn.style.display = 'block';
+    const btn = nextBtn.querySelector('button');
+    btn.textContent = quizIndex + 1 < quizDeck.length ? 'Next →' : 'See Results';
+  }
+
+  function nextQuiz() {
+    quizIndex++;
+    if (quizIndex >= quizDeck.length) {
+      showScore();
+    } else {
+      renderQuizQuestion();
+    }
+  }
+
+  function showScore() {
+    const total = quizDeck.length;
+    document.getElementById('score-display').textContent = `${quizScore}/${total}`;
+    const pct = quizScore / total;
+    document.getElementById('score-label').textContent =
+      pct === 1 ? 'Perfect score!' : pct >= 0.7 ? 'Great job!' : 'Keep practising!';
+    showView('score');
+  }
+
+  // ── Init ──
+  load();
+  renderLibrary('');
+</script>
+</body>
+</html>
